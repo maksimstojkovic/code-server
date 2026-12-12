@@ -39,11 +39,14 @@ RUN npm install -g --no-audit --no-fund \
         @anthropic-ai/claude-code@2.1.325 \
     && npm cache clean --force
 ENV NODE_PATH="/usr/local/lib/node_modules:/usr/lib/node_modules"
+# Claude Code is pinned and root-owned, so the runtime user can't self-update.
+# Disable the background updater instead of failing on every launch.
+ENV DISABLE_AUTOUPDATER=1
 
 # Install the pinned opencode release (kept at a fixed path so the wrapper
-# below can invoke the real binary).
+# below can invoke the real binary). opencode 2.x uses the v2 installer.
 RUN HOME=/usr/local/share/opencode-install \
-    curl -fsSL https://opencode.ai/install | HOME=/usr/local/share/opencode-install bash -s -- --version "${OPENCODE_VERSION}" \
+    curl -fsSL https://opencode.ai/v2/install | HOME=/usr/local/share/opencode-install bash -s -- --version "${OPENCODE_VERSION}" \
     && mkdir -p /usr/local/lib/opencode \
     && cp /usr/local/share/opencode-install/.opencode/bin/opencode /usr/local/lib/opencode/opencode \
     && chmod +x /usr/local/lib/opencode/opencode \
