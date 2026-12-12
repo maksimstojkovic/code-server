@@ -39,7 +39,7 @@ Copy `.env.example` to `.env` and adjust. All variables are optional.
 | `OPENCODE_WEB` | `false` | Set `true` to run the opencode web server (`opencode serve`) alongside code-server |
 | `OPENCODE_WEB_PORT` | `4096` | opencode web server port, inside the container and on the host |
 | `OPENCODE_WEB_HOSTNAME` | `0.0.0.0` | Bind address for the opencode web server |
-| `OPENCODE_SERVER_PASSWORD` | *(unset)* | Password for the opencode web server (recommended; unsecured without it) |
+| `OPENCODE_SERVER_PASSWORD` | *(unset)* | Password for the opencode web server (native v2 name `OPENCODE_PASSWORD` also accepted). If unset, a random one is generated and stored in `~/.config/opencode/server-password` |
 | `OPENROUTER_API_KEY` | *(unset)* | OpenRouter API key; opencode reads it automatically (no manual `/connect` setup) |
 | `OPENCODE_MODEL` | `openrouter/z-ai/glm-5.3-flash` | Default model; applied on every start (changing it and restarting updates the default). To default to a 9Router model, use `9router/<model>` |
 | `OPENCODE_ZDR` | `true` | Zero-data-retention on OpenRouter (sends `provider.zdr=true` per request, restricting to non-retaining endpoints). Set `false` to allow providers that may retain data |

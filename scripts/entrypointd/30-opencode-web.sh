@@ -14,6 +14,22 @@ HOSTNAME="${OPENCODE_WEB_HOSTNAME:-0.0.0.0}"
 WORKDIR="${DEFAULT_WORKSPACE:-/home/coder/workspace}"
 LOG="${OPENCODE_WEB_LOG:-/home/coder/opencode-web.log}"
 
+# opencode 2.x always protects the server with a password. Honour the
+# configured one; otherwise generate and persist one so the terminal wrapper
+# can authenticate to this same server.
+PASSWORD="${OPENCODE_PASSWORD:-${OPENCODE_SERVER_PASSWORD:-}}"
+if [ -z "${PASSWORD}" ]; then
+    PW_FILE="${HOME}/.config/opencode/server-password"
+    if [ -s "${PW_FILE}" ]; then
+        PASSWORD="$(cat "${PW_FILE}")"
+    else
+        PASSWORD="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32)"
+        mkdir -p "$(dirname "${PW_FILE}")"
+        (umask 077; printf '%s\n' "${PASSWORD}" > "${PW_FILE}")
+    fi
+fi
+export OPENCODE_PASSWORD="${PASSWORD}"
+
 # Keep the log from growing unbounded in the volume: rotate if over ~10MB.
 if [ -f "${LOG}" ] && [ "$(stat -c %s "${LOG}" 2>/dev/null || echo 0)" -gt 10485760 ]; then
     mv "${LOG}" "${LOG}.1" 2>/dev/null || true
